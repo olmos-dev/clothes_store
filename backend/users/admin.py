@@ -12,5 +12,11 @@ class CustomUserAdmin(UserAdmin):
     add_fieldsets = UserAdmin.add_fieldsets + (
         ("Additional information", {"fields": ("email", "address")}),
     )
-    list_display = ("email", "username", "is_staff", "is_active")
+    list_display = ("email", "username", "get_group", "is_staff", "is_active")
     search_fields = ("email", "username")
+    
+    def get_group(self, obj):
+        group = obj.groups.first()
+        return group.name if group else ""
+    
+    get_group.short_description = "Role"
