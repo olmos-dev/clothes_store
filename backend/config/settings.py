@@ -46,7 +46,9 @@ INSTALLED_APPS = [
     'djoser',
 
     'common',
-    'users'
+    'users',
+    'catalogs',
+    'products',
 ]
 
 MIDDLEWARE = [
