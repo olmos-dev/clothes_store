@@ -32,4 +32,7 @@ urlpatterns = [
     # Djoser
     path('auth/', include('djoser.urls')),
     path('auth/', include('djoser.urls.jwt')),
+    # Categories - Trademarks
+    path('api/', include('catalogs.urls')),
+    
 ]
