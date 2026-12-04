@@ -6,12 +6,16 @@ from .models import Category, Trademark
 from .serializers import CategorySerializer, TrademarkSerializer
 from rest_framework import serializers
 from users.permissions import IsOwnerOrReadOnly
+from .pagination import CategoryPagination, TrademarkPagination
+from .filters import CategoryFilter, TrademarkFilter
 
 
 class CategoryViewSet(ModelViewSet):
   queryset = Category.objects.all()
   serializer_class = CategorySerializer
   permission_classes = [IsOwnerOrReadOnly]
+  pagination_class = CategoryPagination
+  filterset_class = CategoryFilter
   
   def perform_create(self, serializer):
     try:
@@ -25,6 +29,8 @@ class TrademarkViewSet(ModelViewSet):
   queryset = Trademark.objects.all()
   serializer_class = TrademarkSerializer
   permission_classes = [IsOwnerOrReadOnly]
+  pagination_class = TrademarkPagination
+  filterset_class = TrademarkFilter
   
   def perform_create(self, serializer):
       try:
