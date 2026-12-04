@@ -1,78 +1,81 @@
 from django.contrib import admin
-from .models import Product
 from django.utils.html import format_html
 
-# Register your models here.
+from .models import Product
+
+
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    # Columnas en el listado
+
     list_display = (
-        'id',
-        'name',
-        'category',
-        'trademark',
-        'price',
-        'stock',
-        'is_active',
-        'thumbnail',          # miniatura de la imagen
+        "id",
+        "name",
+        "category_name",
+        "trademark_name",
+        "price",
+        "stock",
+        "is_active",
+        "thumbnail",
     )
 
-    # Filtros laterales
-    list_filter = ('is_active', 'category', 'trademark')
+    list_filter = ("is_active", "category__name", "trademark__name")
 
-    # Búsqueda
-    search_fields = ('name', 'description', 'category__name', 'trademark__name')
+    search_fields = (
+        "name",
+        "description",
+        "category__name",
+        "trademark__name",
+    )
 
-    # Edición rápida en el listado
-    list_editable = ('price', 'stock', 'is_active')
+    autocomplete_fields = ("category", "trademark")
 
-    # Autocompletado para FKs (evita cargar TODOS los registros)
-    autocomplete_fields = ('category', 'trademark')
+    list_select_related = ("category", "trademark")
 
-    # Optimización de queries (evita N+1)
-    list_select_related = ('category', 'trademark')
+    readonly_fields = ("image_preview",)
 
-    # Solo lectura
-    readonly_fields = ('image_preview',)
-
-    # Paginación
     list_per_page = 25
 
-    # Orden por defecto (respeta el Meta pero puedes sobreescribir)
-    ordering = ('-id',)
+    ordering = ("-id",)
 
-    # Formulario organizado por secciones
     fieldsets = (
-        ('Información básica', {
-            'fields': ('name', 'description')
+        ("Basic Information", {
+            "fields": ("name", "description")
         }),
-        ('Clasificación', {
-            'fields': ('category', 'trademark')
+        ("Clasification", {
+            "fields": ("category", "trademark")
         }),
-        ('Inventario y precio', {
-            'fields': ('price', 'stock', 'is_active')
+        ("Price and Stock", {
+            "fields": ("price", "stock", "is_active")
         }),
-        ('Imagen', {
-            'fields': ('image', 'image_preview'),
-            'classes': ('collapse',),
+        ("Image", {
+            "fields": ("image", "image_preview"),
+            "classes": ("collapse",),
         }),
     )
 
-    # -------- Columnas personalizadas --------
-    @admin.display(description='Imagen')
+    @admin.display(description="Category", ordering="category__name")
+    def category_name(self, obj):
+        return obj.category.name if obj.category else "-"
+
+    @admin.display(description="TradeMark", ordering="trademark__name")
+    def trademark_name(self, obj):
+        return obj.trademark.name if obj.trademark else "-"
+
+    @admin.display(description="Imagen")
     def thumbnail(self, obj):
         if obj.image:
             return format_html(
                 '<img src="{}" style="height:40px;border-radius:4px;" />',
                 obj.image.url
             )
-        return '—'
+        return "—"
 
-    @admin.display(description='Vista previa')
+    @admin.display(description="Vista previa")
     def image_preview(self, obj):
         if obj.image:
             return format_html(
                 '<img src="{}" style="max-height:200px;border-radius:6px;" />',
                 obj.image.url
             )
-        return 'Sin imagen'
+        return "Sin imagen"
+    
