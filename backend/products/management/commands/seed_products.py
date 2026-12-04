@@ -4,6 +4,7 @@ from django.core.management.base import BaseCommand
 from faker import Faker
 from products.models import Product
 from catalogs.models import Category, Trademark
+from products.utils import generate_product_slug
 
 class Command(BaseCommand):
     help = 'Genera 100 productos de ropa con Faker usando bulk_create'
@@ -39,6 +40,7 @@ class Command(BaseCommand):
                 stock=random.randint(1, 20),
                 is_active=random.choice([True, False]),
                 image=None,
+                slug = generate_product_slug(nombre)
             )
             productos.append(producto)
 

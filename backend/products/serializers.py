@@ -28,6 +28,7 @@ class ProductSerializer(serializers.ModelSerializer):
             "stock",
             "is_active",
             "image",
+            "slug",
             "created_at",
             "updated_at",
             "created_by",
@@ -37,6 +38,7 @@ class ProductSerializer(serializers.ModelSerializer):
 
         read_only_fields = [
             "id",
+            "slug",
             "created_at",
             "updated_at",
             "created_by",

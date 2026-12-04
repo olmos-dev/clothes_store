@@ -7,6 +7,7 @@ from .models import Product
 from .serializers import ProductSerializer
 from .pagination import ProductPagination
 from .filters import ProductFilter
+from .utils import generate_product_slug
 
 class ProductView(ListCreateAPIView):
   serializer_class = ProductSerializer
@@ -25,11 +26,17 @@ class ProductView(ListCreateAPIView):
     return queryset
   
   def perform_create(self, serializer):
-    serializer.save(created_by=self.request.user)
-  
+    name = serializer.validated_data['name']
+    serializer.save(
+      slug = generate_product_slug(name),
+      created_by=self.request.user
+    )
+    
 class ProductDetailView(RetrieveUpdateDestroyAPIView):
   serializer_class = ProductSerializer
   permission_classes = [IsOwnerOrReadOnly]
+  lookup_field = 'slug'
+  lookup_url_kwarg = 'slug'
   
   def get_queryset(self):
     queryset = Product.objects.select_related("category", "trademark")
