@@ -36,7 +36,10 @@ urlpatterns = [
     path('auth/', include('djoser.urls.jwt')),
     # Categories - Trademarks
     path('api/', include('catalogs.urls')),
+    #products
     path('api/', include('products.urls')),
+    #cart
+    path('cart/', include('cart.urls')),
 ]
 
 if settings.DEBUG:
@@ -44,3 +47,6 @@ if settings.DEBUG:
         settings.MEDIA_URL,
         document_root=settings.MEDIA_ROOT
     )
+    urlpatterns += [
+        path("__debug__/", include("debug_toolbar.urls")),
+    ]
