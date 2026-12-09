@@ -1,23 +1,28 @@
 from rest_framework import generics, status
+from rest_framework.generics import DestroyAPIView, UpdateAPIView
 from rest_framework.response import Response
 from django.db import transaction
 from users.permissions import IsCustomerOnly
 from .models import ShoppingCart, CartItem
-from .serializers import ShoppingCartSerializer, AddCartItemSerializer, CartItemSerializer
+from .serializers import (
+  ShoppingCartSerializer, 
+  AddCartItemSerializer, 
+  CartItemSerializer,
+  UpdateCartItemSerializer,
+)
 
 
 #SHOW CART
 class ShoppingCartView(generics.RetrieveAPIView):
   serializer_class = ShoppingCartSerializer
   permission_classes = [IsCustomerOnly]
-  
-  def get_queryset(self):
-    queryset = ShoppingCart.objects.prefetch_related("items__product")
-    return queryset
-  
+    
   def get_object(self):
-    cart, created = ShoppingCart.objects.get_or_create(user_id = self.request.user.id)
-    return self.get_queryset().get(pk=cart.pk)
+    cart, _ = (
+      ShoppingCart.objects.prefetch_related("items__product").get_or_create(user=self.request.user)
+    )
+    return cart
+    
   
 #ADD ITEMS TO CART
 class AddCartItemView(generics.CreateAPIView):
@@ -48,7 +53,31 @@ class AddCartItemView(generics.CreateAPIView):
       status=status.HTTP_201_CREATED
     )    
     
-#Empty Shopping Cart 
+#PARTIAL UPDATE - ITEMS PRODUCTS CART
+class UpdateCartItemView(UpdateAPIView):
+  serializer_class = UpdateCartItemSerializer
+  permission_classes = [IsCustomerOnly]
+  
+  def get_queryset(self):
+    queryset = CartItem.objects.filter(
+      cart__user = self.request.user
+    )
+    return queryset
+
+
+#REMOVE ITEM - SHOPPING CART
+class RemoveCartItemView(DestroyAPIView):
+  serializer_class = CartItemSerializer
+  permission_classes = [IsCustomerOnly]
+  
+  def get_queryset(self):
+    queryset = CartItem.objects.filter(
+      cart__user = self.request.user
+    )
+    return queryset
+  
+      
+#EMPTY SHOPPING CART
 class EmptyShoppingCartView(generics.GenericAPIView):
     permission_classes = [IsCustomerOnly]
 

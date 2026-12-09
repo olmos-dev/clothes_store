@@ -57,4 +57,13 @@ class AddCartItemSerializer(serializers.Serializer):
       if exists:
         raise serializers.ValidationError("Item has been added already")
       return product
+
+
+class UpdateCartItemSerializer(serializers.ModelSerializer):
+  
+  class Meta:
+    model = CartItem
+    fields = ["quantity"]
+  
+  
         
