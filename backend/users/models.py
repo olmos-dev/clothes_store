@@ -9,6 +9,7 @@ class CustomUser(AbstractUser, BaseModel):
 
     email = models.EmailField(unique=True)
     address = models.TextField(null=True,blank=True)
+    phone = models.CharField(max_length=10, null=True, blank=True)
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = ["username"]

@@ -19,7 +19,7 @@ class ShoppingCartView(generics.RetrieveAPIView):
     
   def get_object(self):
     cart, _ = (
-      ShoppingCart.objects.prefetch_related("items__product").get_or_create(user=self.request.user)
+      ShoppingCart.objects.prefetch_related("items__product").get_or_create(customer=self.request.user)
     )
     return cart
     
@@ -31,7 +31,7 @@ class AddCartItemView(generics.CreateAPIView):
   
   def perform_create(self, serializer):
     with transaction.atomic():
-      cart, created = ShoppingCart.objects.get_or_create(user = self.request.user)
+      cart, created = ShoppingCart.objects.get_or_create(customer = self.request.user)
       product = serializer.validated_data["product"]
       quantity = serializer.validated_data["quantity"]
           
@@ -60,7 +60,7 @@ class UpdateCartItemView(UpdateAPIView):
   
   def get_queryset(self):
     queryset = CartItem.objects.filter(
-      cart__user = self.request.user
+      cart__customer = self.request.user
     )
     return queryset
 
@@ -72,7 +72,7 @@ class RemoveCartItemView(DestroyAPIView):
   
   def get_queryset(self):
     queryset = CartItem.objects.filter(
-      cart__user = self.request.user
+      cart__customer = self.request.user
     )
     return queryset
   
@@ -82,5 +82,5 @@ class EmptyShoppingCartView(generics.GenericAPIView):
     permission_classes = [IsCustomerOnly]
 
     def delete(self, request, *args, **kwargs):
-        CartItem.objects.filter(cart__user=request.user).delete()
+        CartItem.objects.filter(cart__customer=request.user).delete()
         return Response(status=status.HTTP_204_NO_CONTENT)

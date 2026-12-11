@@ -40,6 +40,8 @@ urlpatterns = [
     path('api/', include('products.urls')),
     #cart
     path('cart/', include('cart.urls')),
+    #orders
+    path('order/', include('orders.urls')),
 ]
 
 if settings.DEBUG:

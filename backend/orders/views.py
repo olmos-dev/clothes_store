@@ -1,0 +1,55 @@
+from django.shortcuts import render
+from rest_framework.generics import ListCreateAPIView
+from rest_framework import status
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+
+from .models import Order
+from .serializers import OwnerOrderSerializer, DeliveryOrderSerializer, CustomerOrderSerializer
+from .services import create_order_checkout
+from users.constants import OWNER_GROUP, DELIVERY_GROUP
+
+
+class OrderView(ListCreateAPIView):
+  permission_classes = [IsAuthenticated]
+  
+  def get_serializer_class(self):
+    user = self.request.user
+    
+    #Owner 
+    if user.groups.filter(name=OWNER_GROUP).exists():
+      return OwnerOrderSerializer
+    
+    #Delivery crew
+    if user.groups.filter(name=DELIVERY_GROUP).exists():
+      return DeliveryOrderSerializer
+    
+    return CustomerOrderSerializer
+  
+  def get_queryset(self):
+    user = self.request.user 
+    
+    #Owner 
+    if user.groups.filter(name=OWNER_GROUP).exists():
+      return Order.objects.all().select_related("delivery_crew")
+    
+    #Delivery crew
+    if user.groups.filter(name=DELIVERY_GROUP).exists():
+      return Order.objects.filter(delivery_crew=user)
+    
+    #Customer
+    return Order.objects.filter(customer=user)
+
+  def create(self, request, *args, **kwargs):
+    user = request.user
+
+    #Only customer
+    if user.groups.filter(name__in=[OWNER_GROUP, DELIVERY_GROUP]).exists():
+      return Response(
+        {"detail": "You do not have permission to make purchases"},
+        status=status.HTTP_403_FORBIDDEN
+      )
+      
+    create_order_checkout(user=user)
+    return Response(status=status.HTTP_201_CREATED)
+  
