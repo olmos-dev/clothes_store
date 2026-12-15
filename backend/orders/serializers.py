@@ -1,7 +1,7 @@
 from django.conf import settings
 from rest_framework import serializers
 from .models import Order
-from .services import create_order_checkout
+from .services import create_order_checkout, retore_stock_product
 from .models import Order, OrderItem, OrderStatus
 from users.constants import OWNER_GROUP, DELIVERY_GROUP
 from users.models import CustomUser
@@ -197,13 +197,13 @@ class CustomerOrderUpdateSerializer(serializers.ModelSerializer):
       
   def update(self, instance, validated_data):
     if instance.status == OrderStatus.PENDING:
-      instance.status = OrderStatus.CANCELLED
+      new_status = OrderStatus.CANCELLED
 
     elif instance.status == OrderStatus.DELIVERED:
-      instance.status = OrderStatus.RETURN
+      new_status = OrderStatus.RETURN
 
     else:
       raise serializers.ValidationError("This action has already been performed.")
 
-    instance.save(update_fields=["status"])
-    return instance
+    return retore_stock_product(order_id=instance.pk,new_status=new_status)
+

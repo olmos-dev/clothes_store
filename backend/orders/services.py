@@ -1,5 +1,6 @@
 from django.db import transaction
 from decimal import Decimal
+from django.db.models import Sum
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.exceptions import NotFound, ValidationError
@@ -10,6 +11,7 @@ from cart.models import (
 from .models import(
   Order,
   OrderItem,
+  OrderStatus
 )
 from products.models import (
   Product
@@ -109,6 +111,68 @@ def create_order_checkout(user):
   #CartItem.objects.filter(cart=cart).delete()
   
   return order, price_changes
+
+RESTORE_STOCK_STATUSES = {
+    OrderStatus.CANCELLED,
+    OrderStatus.RETURN,
+}
+
+
+@transaction.atomic
+def retore_stock_product(order_id, new_status):
+
+    order = (
+        Order.objects
+        .select_for_update()
+        .get(pk=order_id)
+    )
+
+    # Validate status
+    if new_status not in OrderStatus.values:
+      raise ValidationError("Invalid order stat")
+
+    # Do not allow modifications to completed orders
+    if order.status in RESTORE_STOCK_STATUSES:
+      raise ValidationError("This order is already finalized.")
+
+    # Do not allow the same state to be repeated
+    if order.status == new_status:
+      raise ValidationError("The order already has this status")
+
+    # Restore stock
+    if new_status in RESTORE_STOCK_STATUSES:
+      items = (
+        order.items
+        .values("product_id")
+        .annotate(total_quantity=Sum("quantity"))
+        .order_by("product_id")
+      )
+
+      product_ids = [
+        item["product_id"] for item in items
+      ]
+
+      products = (
+        Product.objects
+        .select_for_update()
+        .filter(pk__in=product_ids)
+        .order_by("pk")
+      )
+
+      products_map = {
+        product.pk: product
+        for product in products
+      }
+
+      for item in items:
+        product = products_map[item["product_id"]]
+        product.stock += item["total_quantity"]
+        product.save(update_fields=["stock"])
+        
+    order.status = new_status
+    order.save(update_fields=["status"])
+
+    return order
   
   
     
