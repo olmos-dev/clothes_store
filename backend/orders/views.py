@@ -1,4 +1,6 @@
 from django.shortcuts import render
+from rest_framework import filters
+from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.generics import ListCreateAPIView, RetrieveAPIView, UpdateAPIView
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
@@ -10,10 +12,27 @@ OwnerOrderDetailSerializer, DeliveryOrderDetailSerializer, CustomerOrderDetailSe
 OwnerOrderUpdateSerializer, DeliveryOrderUpdateSerializer, CustomerOrderUpdateSerializer)
 from .services import create_order_checkout
 from users.constants import OWNER_GROUP, DELIVERY_GROUP
+from .pagination import OrderPagination
+from .filters import OrderFilter
+
 
 
 class OrderView(ListCreateAPIView):
   permission_classes = [IsAuthenticated]
+  pagination_class = OrderPagination
+  filterset_class = OrderFilter
+  filter_backends = [
+      DjangoFilterBackend,    
+      filters.OrderingFilter,
+  ]
+  ordering_fields = [
+    'delivery_date',
+    'created_at',
+    'status',
+    'total',
+  ]
+  ordering = ['-delivery_date', '-total', '-created_at', '-status']
+  
   
   def get_serializer_class(self):
     user = self.request.user
