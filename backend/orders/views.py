@@ -1,11 +1,13 @@
 from django.shortcuts import render
-from rest_framework.generics import ListCreateAPIView
+from rest_framework.generics import ListCreateAPIView, RetrieveAPIView, UpdateAPIView
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from .models import Order
-from .serializers import OwnerOrderSerializer, DeliveryOrderSerializer, CustomerOrderSerializer
+from .serializers import (OwnerOrderSerializer, DeliveryOrderSerializer, CustomerOrderSerializer,
+OwnerOrderDetailSerializer, DeliveryOrderDetailSerializer, CustomerOrderDetailSerializer,
+OwnerOrderUpdateSerializer, DeliveryOrderUpdateSerializer, CustomerOrderUpdateSerializer)
 from .services import create_order_checkout
 from users.constants import OWNER_GROUP, DELIVERY_GROUP
 
@@ -52,4 +54,71 @@ class OrderView(ListCreateAPIView):
       
     create_order_checkout(user=user)
     return Response(status=status.HTTP_201_CREATED)
+
+
+class OrderDetailView(RetrieveAPIView):
+  permission_classes = [IsAuthenticated]
+  lookup_field = "folio"
   
+  def get_serializer_class(self):
+    user = self.request.user
+    
+    #Owner 
+    if user.groups.filter(name=OWNER_GROUP).exists():
+      return OwnerOrderDetailSerializer
+    
+    #Delivery crew
+    if user.groups.filter(name=DELIVERY_GROUP).exists():
+      return DeliveryOrderDetailSerializer
+    
+    return CustomerOrderDetailSerializer
+  
+  def get_queryset(self):
+    user = self.request.user 
+    
+    #Owner 
+    if user.groups.filter(name=OWNER_GROUP).exists():
+      return Order.objects.all().select_related("customer","delivery_crew").prefetch_related("items__product")
+    
+    #Delivery crew
+    if user.groups.filter(name=DELIVERY_GROUP).exists():
+      return Order.objects.filter(delivery_crew=user).select_related("customer","delivery_crew").prefetch_related("items__product")
+    
+    #Customer
+    return Order.objects.filter(customer=user).select_related("customer","delivery_crew").prefetch_related("items__product")
+
+
+class OrderUpdateView(UpdateAPIView):
+  permission_classes = [IsAuthenticated]
+  lookup_field = "folio"
+  
+  def get_serializer_class(self):
+    user = self.request.user
+    
+    #Owner 
+    if user.groups.filter(name=OWNER_GROUP).exists():
+      return OwnerOrderUpdateSerializer
+    
+    #Delivery crew
+    if  user.groups.filter(name=DELIVERY_GROUP).exists():
+      return DeliveryOrderUpdateSerializer
+
+    #Customer
+    return CustomerOrderUpdateSerializer
+  
+  def get_queryset(self):
+    user = self.request.user
+    
+    #Owner 
+    if user.groups.filter(name=OWNER_GROUP).exists():
+      return Order.objects.all()
+    
+    #Delivery crew
+    if user.groups.filter(name=DELIVERY_GROUP).exists():
+      return Order.objects.filter(delivery_crew=user)  
+    
+    #Customer
+    return Order.objects.filter(customer=user)
+
+  
+
