@@ -46,17 +46,17 @@ class ShoppingCartSerializer(serializers.ModelSerializer):
   
   
 class AddCartItemSerializer(serializers.Serializer):
-    product = serializers.PrimaryKeyRelatedField(
-      queryset = Product.objects.filter(is_active=True)
-    )
-    quantity = serializers.IntegerField(min_value=1)
-    
-    def validate_product(self, product):
-      request = self.context.get("request")
-      exists =  CartItem.objects.filter(cart__user_id=request.user.id, product_id=product.id).exists()
-      if exists:
-        raise serializers.ValidationError("Item has been added already")
-      return product
+  product = serializers.PrimaryKeyRelatedField(
+    queryset = Product.objects.filter(is_active=True)
+  )
+  quantity = serializers.IntegerField(min_value=1)
+  
+  def validate_product(self, product):
+    request = self.context.get("request")
+    exists =  CartItem.objects.filter(cart__customer=request.user, product_id=product.id).exists()
+    if exists:
+      raise serializers.ValidationError("Item has been added already")
+    return product
 
 
 class UpdateCartItemSerializer(serializers.ModelSerializer):
