@@ -4,6 +4,10 @@ from django.db.models import Sum
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.exceptions import NotFound, ValidationError
+from notifications.models import Notification
+from notifications.services import create_notification
+from .utils import generate_order_folio  
+from users.constants import OWNER_GROUP, DELIVERY_GROUP 
 from cart.models import (
   ShoppingCart, 
   CartItem,
@@ -16,6 +20,7 @@ from .models import(
 from products.models import (
   Product
 )
+from users.models import CustomUser
 from .utils import generate_order_folio
 
 
@@ -110,12 +115,65 @@ def create_order_checkout(user):
   #empty cart
   #CartItem.objects.filter(cart=cart).delete()
   
+  #CREATE NOTIFICACION (DATABASE)
+  create_notification(
+    recipient=CustomUser.objects.get(groups__name=OWNER_GROUP),
+    sender=user,
+    notification_type=Notification.NotificationType.ORDER_CREATED,
+    title="Tiene un nuevo pedido solicitado",
+    message=f"Se ha recibido el pedido con el folio: {order.folio}",
+    data={
+      "order_id": order.id,
+      "folio": order.folio,
+      "created_at": order.created_at.isoformat(),
+      "total": str(order.total),
+    },
+  )
+  
   return order, price_changes
 
 RESTORE_STOCK_STATUSES = {
     OrderStatus.CANCELLED,
     OrderStatus.RETURN,
 }
+
+@transaction.atomic
+def update_order_by_owner(order, owner, validated_data):
+  #UPDATE ORDER FIELDS
+  for field, value in validated_data.items():
+    setattr(order, field, value)
+  order.save()
+  
+  #CREATE NOTIFICACION (DATABASE) - TO DELIVERY CREW
+  create_notification(
+    recipient=order.delivery_crew,
+    sender=owner,
+    notification_type=Notification.NotificationType.ORDER_ASSIGNED,
+    title="Se le asignó un pedido",
+    message=f"Se Le asignó el pedido {order.folio}",
+    data={
+      "order_id": order.id,
+      "folio": order.folio,
+      "delivery_date":order.delivery_date.isoformat(),
+      "status":order.status,
+    },
+  )
+  
+  #CREATE NOTIFICACION (DATABASE) - TO CUSTOMER
+  create_notification(
+    recipient=order.customer,
+    sender=owner,
+    notification_type=Notification.NotificationType.ORDER_CONFIRMED,
+    title="Su pedido ha sido confirmado",
+    message=f"El pedido pronto sera enviado. Folio del pedido: {order.folio}.",
+    data={
+      "order_id": order.id,
+      "folio": order.folio,
+      "delivery_date":order.delivery_date.isoformat(),
+    },
+  )
+  
+  return order
 
 
 @transaction.atomic
@@ -173,8 +231,3 @@ def retore_stock_product(order_id, new_status):
     order.save(update_fields=["status"])
 
     return order
-  
-  
-    
-  
-  

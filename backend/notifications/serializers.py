@@ -23,7 +23,7 @@ class NotificationMarkAsReadSerializer(serializers.ModelSerializer):
     fields = []
     
   def update(self, instance, validated_data):
-    if instance.created_at is None:
+    if instance.read_at is None:
       instance.read_at = timezone.now()
       instance.save(update_fields=["read_at"])
     return instance

@@ -1,7 +1,11 @@
 from django.conf import settings
 from rest_framework import serializers
 from .models import Order
-from .services import create_order_checkout, retore_stock_product
+from .services import (
+  create_order_checkout, 
+  retore_stock_product,
+  update_order_by_owner,
+)
 from .models import Order, OrderItem, OrderStatus
 from users.constants import OWNER_GROUP, DELIVERY_GROUP
 from users.models import CustomUser
@@ -130,9 +134,9 @@ class CustomerOrderDetailSerializer(serializers.ModelSerializer):
     read_only_fields = fields
 
   
-def create(self, validated_data):
-  user = self.context["request"].user
-  return create_order_checkout(user)
+  def create(self, validated_data):
+    user = self.context["request"].user
+    return create_order_checkout(user)
 
 
 class DeliveryOrderDetailSerializer(serializers.ModelSerializer):
@@ -163,9 +167,10 @@ class DeliveryOrderDetailSerializer(serializers.ModelSerializer):
 
 class OwnerOrderUpdateSerializer(serializers.ModelSerializer):
   delivery_crew_id = serializers.PrimaryKeyRelatedField(
-      queryset=CustomUser.objects.filter(
-          groups__name=DELIVERY_GROUP
-      )
+    source="delivery_crew",
+    queryset=CustomUser.objects.filter(
+        groups__name=DELIVERY_GROUP
+    )
   )
   class Meta:
     model = Order
@@ -174,6 +179,15 @@ class OwnerOrderUpdateSerializer(serializers.ModelSerializer):
       "delivery_date",
       "status"
     ]
+     
+  def update(self, instance, validated_data):
+    owner = self.context["request"].user
+    
+    return update_order_by_owner(
+      order=instance,
+      owner=owner,
+      validated_data=validated_data,
+    )
   
 class DeliveryOrderUpdateSerializer(serializers.ModelSerializer):
   class Meta:
