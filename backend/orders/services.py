@@ -175,59 +175,91 @@ def update_order_by_owner(order, owner, validated_data):
   
   return order
 
-
 @transaction.atomic
-def retore_stock_product(order_id, new_status):
+def update_order_by_delivery(order, delivery_crew):
+  #CREATE NOTIFICATION (DATABASE) - TO OWNER
+  create_notification(
+    recipient=CustomUser.objects.get(groups__name=OWNER_GROUP),
+    sender=delivery_crew,
+    notification_type=Notification.NotificationType.ORDER_DELIVERED,
+    title="Su pedido ha sido entregado",
+    message=f"El pedido se entrego con el folio del pedido: {order.folio}.",
+    data={
+      "order_id": order.id,
+      "folio": order.folio,
+      "delivery_date":order.delivery_date.isoformat(),
+    },
+  )
 
-    order = (
-        Order.objects
-        .select_for_update()
-        .get(pk=order_id)
+
+  
+@transaction.atomic
+def retore_stock_product(order_id, new_status, customer):
+  order = (Order.objects.select_for_update().get(pk=order_id))
+  
+  # Validate status
+  if new_status not in OrderStatus.values:
+    raise ValidationError("Invalid order stat")
+  
+  # Do not allow modifications to completed orders
+  if order.status in RESTORE_STOCK_STATUSES:
+    raise ValidationError("This order is already finalized.")
+  
+  # Do not allow the same state to be repeated
+  if order.status == new_status:
+    raise ValidationError("The order already has this status")
+
+  # Restore stock
+  if new_status in RESTORE_STOCK_STATUSES:
+    items = (
+      order.items
+      .values("product_id")
+      .annotate(total_quantity=Sum("quantity"))
+      .order_by("product_id")
+    )
+    
+    product_ids = [item["product_id"] for item in items]
+    
+    products = (
+      Product.objects
+      .select_for_update()
+      .filter(pk__in=product_ids)
+      .order_by("pk")
     )
 
-    # Validate status
-    if new_status not in OrderStatus.values:
-      raise ValidationError("Invalid order stat")
+    products_map = {
+      product.pk: product
+      for product in products
+    }
 
-    # Do not allow modifications to completed orders
-    if order.status in RESTORE_STOCK_STATUSES:
-      raise ValidationError("This order is already finalized.")
+    for item in items:
+      product = products_map[item["product_id"]]
+      product.stock += item["total_quantity"]
+      product.save(update_fields=["stock"])
+      
+  order.status = new_status
+  order.save(update_fields=["status"])
+  
+  #CREATE NOTIFICATION (DATABASE) - TO OWNER
+  if new_status == OrderStatus.CANCELLED: 
+    noti_type = Notification.NotificationType.ORDER_CANCELLED
+    noti_title = "cancelado"
+  if new_status == OrderStatus.RETURN: 
+    noti_type = Notification.NotificationType.ORDER_RETURNED
+    noti_title = "devuelto"
+  
+  create_notification(
+    recipient=CustomUser.objects.get(groups__name=OWNER_GROUP),
+    sender=customer,
+    notification_type=noti_type,
+    title=f"El pedido ha sido {noti_title}",
+    message=f"El pedido ha sido {noti_title}. Folio del pedido: {order.folio}.",
+    data={
+      "order_id": order.id,
+      "folio": order.folio,
+      "delivery_date":order.delivery_date.isoformat(),
+      "cancelled_date":order.updated_at.isoformat(),
+    },
+  )
 
-    # Do not allow the same state to be repeated
-    if order.status == new_status:
-      raise ValidationError("The order already has this status")
-
-    # Restore stock
-    if new_status in RESTORE_STOCK_STATUSES:
-      items = (
-        order.items
-        .values("product_id")
-        .annotate(total_quantity=Sum("quantity"))
-        .order_by("product_id")
-      )
-
-      product_ids = [
-        item["product_id"] for item in items
-      ]
-
-      products = (
-        Product.objects
-        .select_for_update()
-        .filter(pk__in=product_ids)
-        .order_by("pk")
-      )
-
-      products_map = {
-        product.pk: product
-        for product in products
-      }
-
-      for item in items:
-        product = products_map[item["product_id"]]
-        product.stock += item["total_quantity"]
-        product.save(update_fields=["stock"])
-        
-    order.status = new_status
-    order.save(update_fields=["status"])
-
-    return order
+  return order

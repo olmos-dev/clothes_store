@@ -5,6 +5,7 @@ from .services import (
   create_order_checkout, 
   retore_stock_product,
   update_order_by_owner,
+  update_order_by_delivery,
 )
 from .models import Order, OrderItem, OrderStatus
 from users.constants import OWNER_GROUP, DELIVERY_GROUP
@@ -183,11 +184,8 @@ class OwnerOrderUpdateSerializer(serializers.ModelSerializer):
   def update(self, instance, validated_data):
     owner = self.context["request"].user
     
-    return update_order_by_owner(
-      order=instance,
-      owner=owner,
-      validated_data=validated_data,
-    )
+    #CREATE NOTIFICATION DATABASE
+    return update_order_by_owner(order=instance,owner=owner,validated_data=validated_data)
   
 class DeliveryOrderUpdateSerializer(serializers.ModelSerializer):
   class Meta:
@@ -197,13 +195,17 @@ class DeliveryOrderUpdateSerializer(serializers.ModelSerializer):
   def update(self, instance, validated_data):
     if instance.status == OrderStatus.PENDING:
       instance.status = OrderStatus.DELIVERED
+      instance.save(update_fields=["status"])
       
+      #CREATE NOTIFICATION DATABASE
+      delivery_crew = self.context["request"].user
+      update_order_by_delivery(order = instance, delivery_crew = delivery_crew)
+      
+      return instance
+        
     else:
       raise serializers.ValidationError("This action has already been performed")
-
-    instance.save(update_fields=["status"])
-    return instance
-    
+        
 class CustomerOrderUpdateSerializer(serializers.ModelSerializer):
   class Meta:
       model = Order
@@ -215,9 +217,11 @@ class CustomerOrderUpdateSerializer(serializers.ModelSerializer):
 
     elif instance.status == OrderStatus.DELIVERED:
       new_status = OrderStatus.RETURN
-
+      
     else:
-      raise serializers.ValidationError("This action has already been performed.")
-
-    return retore_stock_product(order_id=instance.pk,new_status=new_status)
+      raise serializers.ValidationError("This action has already been performed")
+    
+    customer = self.context["request"].user
+    
+    return retore_stock_product(order_id=instance.pk, new_status=new_status, customer=customer)
 
