@@ -42,6 +42,9 @@ urlpatterns = [
     path('cart/', include('cart.urls')),
     #orders
     path('order/', include('orders.urls')),
+    #notifications
+    path('notification/', include('notifications.urls')),
+    
 ]
 
 if settings.DEBUG:

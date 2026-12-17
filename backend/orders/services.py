@@ -149,7 +149,7 @@ def update_order_by_owner(order, owner, validated_data):
     recipient=order.delivery_crew,
     sender=owner,
     notification_type=Notification.NotificationType.ORDER_ASSIGNED,
-    title="Se le asignó un pedido",
+    title="Pedido asignado",
     message=f"Se Le asignó el pedido {order.folio}",
     data={
       "order_id": order.id,
@@ -182,7 +182,7 @@ def update_order_by_delivery(order, delivery_crew):
     recipient=CustomUser.objects.get(groups__name=OWNER_GROUP),
     sender=delivery_crew,
     notification_type=Notification.NotificationType.ORDER_DELIVERED,
-    title="Su pedido ha sido entregado",
+    title="El pedido ha sido entregado",
     message=f"El pedido se entrego con el folio del pedido: {order.folio}.",
     data={
       "order_id": order.id,

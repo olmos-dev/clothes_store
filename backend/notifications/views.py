@@ -12,18 +12,15 @@ class NotificationListView(generics.ListAPIView):
   permission_classes = [IsAuthenticated]
   
   def get_queryset(self):  
-    user = self.request.user
-    queryset = Notification.objects.filter(recipient=user)
-    return queryset
+    return Notification.objects.filter(recipient=self.request.user).order_by("-created_at")
   
 class NotificationMarkAsReadView(generics.UpdateAPIView): 
   serializer_class = NotificationMarkAsReadSerializer
   permission_classes = [IsAuthenticated]
+  http_method_names = ["patch"]
   
   def get_queryset(self):  
-    user = self.request.user
-    queryset = Notification.objects.filter(recipient=user)
-    return queryset
+    return Notification.objects.filter(recipient=self.request.user)
   
   
 

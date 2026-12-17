@@ -109,6 +109,7 @@ class OrderDetailView(RetrieveAPIView):
 
 class OrderUpdateView(UpdateAPIView):
   permission_classes = [IsAuthenticated]
+  http_method_names = ["patch"]
   lookup_field = "folio"
   
   def get_serializer_class(self):
