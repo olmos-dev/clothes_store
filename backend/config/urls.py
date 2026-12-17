@@ -43,7 +43,7 @@ urlpatterns = [
     #orders
     path('order/', include('orders.urls')),
     #notifications
-    path('notification/', include('notifications.urls')),
+    path('notifications/', include('notifications.urls')),
     
 ]
 
