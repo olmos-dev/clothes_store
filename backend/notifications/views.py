@@ -57,6 +57,13 @@ class NotificationMarkAsReadView(generics.UpdateAPIView):
   def get_queryset(self):  
     return Notification.objects.filter(recipient=self.request.user)
   
+class NotificatioDeleteView(generics.DestroyAPIView):
+  serializer_class = NotificationSerializer
+  permission_classes = [IsAuthenticated]
+  
+  def get_queryset(self):  
+    return Notification.objects.filter(recipient=self.request.user)
+  
   
 
 

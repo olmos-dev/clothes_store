@@ -31,7 +31,7 @@ def create_order_checkout(user):
   try:
     cart = ShoppingCart.objects.select_for_update().get(customer=user)
   except ShoppingCart.DoesNotExist:
-        raise NotFound({"message": "Cart does not exist"})
+    raise NotFound({"message": "Cart does not exist"})
   
   #Retrieve and lock the items in the shopping cart
   cart_items = list(
@@ -107,17 +107,46 @@ def create_order_checkout(user):
   ])
   
   #updating stock values from product
+  owner = CustomUser.objects.get(groups__name=OWNER_GROUP)
+  
   for item in cart_items:
     product = products[item.product_id]
     product.stock -= item.quantity
     product.save(update_fields=["stock"])
+
+    if product.stock == 0:
+      create_notification(
+        recipient=owner,
+        sender=None,
+        notification_type=Notification.NotificationType.OUT_OF_STOCK,
+        title="Inventario agotado",
+        message=f"Se agotó el inventario de: {product.name}",
+        data={
+          "product_id": product.id,
+          "product_name": product.name,
+          "stock": product.stock,
+        },
+      )
+    elif product.stock == 1:
+      create_notification(
+        recipient=owner,
+        sender=None,
+        notification_type=Notification.NotificationType.LOW_STOCK,
+        title="Inventario bajo",
+        message=f"Solo queda la última unidad: {product.name}",
+        data={
+          "product_id": product.id,
+          "product_name": product.name,
+          "stock": product.stock,
+        },
+      )
   
   #empty cart
-  #CartItem.objects.filter(cart=cart).delete()
+  CartItem.objects.filter(cart=cart).delete()
   
   #CREATE NOTIFICACION (DATABASE)
   create_notification(
-    recipient=CustomUser.objects.get(groups__name=OWNER_GROUP),
+    recipient=owner,
     sender=user,
     notification_type=Notification.NotificationType.ORDER_CREATED,
     title="Tiene un nuevo pedido solicitado",
