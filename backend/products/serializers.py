@@ -45,3 +45,21 @@ class ProductSerializer(serializers.ModelSerializer):
             "updated_by",
             "deleted_by",
         ]
+        
+    def validate_image(self, value):
+        allowed_formats = [
+            "image/jpeg",
+            "image/png",
+            "image/webp",
+        ]
+
+        if value.content_type not in allowed_formats:
+            raise serializers.ValidationError("Only JPG, PNG and WEBP images are allowed")
+        
+        max_size = 2 * 1024 * 1024  # 2 MB
+
+        if value.size > max_size:
+            raise serializers.ValidationError("The image must not exceed 2 MB")
+        
+        return value
+    
