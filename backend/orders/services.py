@@ -2,10 +2,11 @@ from django.db import transaction
 from decimal import Decimal
 from django.db.models import Sum
 from rest_framework import status
+import time
 from rest_framework.response import Response
 from rest_framework.exceptions import NotFound, ValidationError
 from notifications.models import Notification
-from notifications.services import create_notification
+from notifications.services import create_notification, send_order_notify
 from .utils import generate_order_folio  
 from users.constants import OWNER_GROUP, DELIVERY_GROUP 
 from cart.models import (
@@ -127,6 +128,7 @@ def create_order_checkout(user):
           "stock": product.stock,
         },
       )
+      
     elif product.stock == 1:
       create_notification(
         recipient=owner,
@@ -140,9 +142,9 @@ def create_order_checkout(user):
           "stock": product.stock,
         },
       )
-  
+      
   #empty cart
-  CartItem.objects.filter(cart=cart).delete()
+  #CartItem.objects.filter(cart=cart).delete()
   
   #CREATE NOTIFICACION (DATABASE)
   create_notification(
@@ -159,7 +161,19 @@ def create_order_checkout(user):
     },
   )
   
+  #SEND EMAIL NOTIFICACION
+  transaction.on_commit(
+    lambda:send_order_notify(
+      owner,
+      order,
+      notification_type = Notification.NotificationType.ORDER_CREATED,
+      title ="Nuevo pedido solicitado",
+      message ="Se ha recibido el pedido",
+    )
+  )
+  
   return order, price_changes
+
 
 RESTORE_STOCK_STATUSES = {
     OrderStatus.CANCELLED,
@@ -202,13 +216,25 @@ def update_order_by_owner(order, owner, validated_data):
     },
   )
   
+  #SEND EMAIL NOTIFICACION
+  transaction.on_commit(
+    lambda:send_order_notify(
+      order.delivery_crew,
+      order,
+      notification_type=Notification.NotificationType.ORDER_ASSIGNED,
+      title ="Pedido asignado",
+      message ="El pedido esta en proceso de entrega",
+    )
+  )
+  
   return order
 
 @transaction.atomic
 def update_order_by_delivery(order, delivery_crew):
+  owner = CustomUser.objects.get(groups__name=OWNER_GROUP)
   #CREATE NOTIFICATION (DATABASE) - TO OWNER
   create_notification(
-    recipient=CustomUser.objects.get(groups__name=OWNER_GROUP),
+    recipient=owner,
     sender=delivery_crew,
     notification_type=Notification.NotificationType.ORDER_DELIVERED,
     title="El pedido ha sido entregado",
@@ -216,8 +242,19 @@ def update_order_by_delivery(order, delivery_crew):
     data={
       "order_id": order.id,
       "folio": order.folio,
-      "delivery_date":order.delivery_date.isoformat(),
+      "delivery_date":order.delivery_date.isoformat()
     },
+  )
+  
+  #SEND EMAIL NOTIFICACION
+  transaction.on_commit(
+    lambda:send_order_notify(
+      owner,
+      order,
+      notification_type=Notification.NotificationType.ORDER_DELIVERED,
+      title="Pedido entregado",
+      message ="El pedido termino el proceso de entrega",
+    )
   )
 
 
@@ -277,8 +314,10 @@ def retore_stock_product(order_id, new_status, customer):
     noti_type = Notification.NotificationType.ORDER_RETURNED
     noti_title = "devuelto"
   
+  owner = CustomUser.objects.get(groups__name=OWNER_GROUP)
+  
   create_notification(
-    recipient=CustomUser.objects.get(groups__name=OWNER_GROUP),
+    recipient=owner,
     sender=customer,
     notification_type=noti_type,
     title=f"El pedido ha sido {noti_title}",
@@ -290,5 +329,17 @@ def retore_stock_product(order_id, new_status, customer):
       "cancelled_date":order.updated_at.isoformat(),
     },
   )
+  
+  #SEND EMAIL NOTIFICACION
+  transaction.on_commit(
+    lambda:send_order_notify(
+      owner,
+      order,
+      notification_type=noti_type,
+      title=f"Pedido {noti_title}",
+      message = f"Se realiza el proceso para ser {noti_title}",
+    )
+  )
+
 
   return order
