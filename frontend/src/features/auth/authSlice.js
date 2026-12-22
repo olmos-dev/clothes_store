@@ -63,10 +63,10 @@ const authSlice = createSlice({
       .addCase(loginUser.rejected, (state, action) => { state.loading = false; state.error = action.payload; })
       .addCase(refreshAccess.fulfilled, (state, action) => { state.access = action.payload.access; })
       .addCase(refreshAccess.rejected, (state) => { state.access = null; state.user = null; })
-      .addCase(getCurrentUser.fulfilled, (state, action) => { state.user = action.payload; })
-      .addCase(getCurrentUser.rejected, (state) => { state.access = null; state.user = null; })
-      .addCase(logoutUser.fulfilled, (state) => { state.access = null; state.user = null; })
-      .addCase(logoutUser.rejected, (state, action) => { state.error = action.payload; });
+      .addCase(getCurrentUser.fulfilled, (state, action) => { state.user = action.payload; state.loading = false; })
+      .addCase(getCurrentUser.rejected, (state) => { state.access = null; state.user = null; state.loading = false; })
+      .addCase(logoutUser.fulfilled, (state) => { state.access = null; state.user = null; state.loading = false; })
+      .addCase(logoutUser.rejected, (state, action) => { state.error = action.payload; state.loading = false; });
   },
 });
 
