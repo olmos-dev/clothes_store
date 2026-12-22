@@ -32,8 +32,9 @@ urlpatterns = [
     path('api/docs/',SpectacularSwaggerView.as_view(url_name='schema'),name='swagger-ui'),
     path('api/redoc/',SpectacularRedocView.as_view(url_name='schema'),name='redoc'),
     # Djoser
+    path("auth/", include("authentication.urls")),
     path('auth/', include('djoser.urls')),
-    path('auth/', include('djoser.urls.jwt')),
+    #path('auth/', include('djoser.urls.jwt')),
     # Categories - Trademarks
     path('api/', include('catalogs.urls')),
     #products
