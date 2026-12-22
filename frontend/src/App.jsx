@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { useDispatch } from "react-redux";
 import { getCurrentUser, refreshAccess } from "./features/auth/authSlice";
 import AppRouter from "./router/AppRouter";
+import { Toaster } from "react-hot-toast";
+
+
 
 function App() {
   const dispatch = useDispatch();
@@ -29,7 +32,12 @@ function App() {
 
   if (checkingSession) return <p>Comprobando sesión…</p>;
 
-  return <AppRouter />;
+  return (
+    <>
+      <AppRouter />
+      <Toaster/>
+    </>
+  )
 }
 
 export default App;

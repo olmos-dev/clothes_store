@@ -1,66 +1,37 @@
-import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Navigate, useNavigate } from "react-router-dom";
+import toast from 'react-hot-toast';
 import { getCurrentUser, loginUser } from "../features/auth/authSlice";
+import LoginForm from "../components/auth/LoginForm";
+
 
 export default function LoginPage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { access, error, loading } = useSelector((state) => state.auth);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const { access } = useSelector((state) => state.auth);
 
-  if (access) return <Navigate to="/" replace />;
-
-  async function handleSubmit(event) {
-    event.preventDefault();
-
+  async function handleLogin(data) {
     try {
-      const { access: token } = await dispatch(loginUser({ email, password })).unwrap();
-      await dispatch(getCurrentUser(token)).unwrap();
-      navigate("/", { replace: true });
-    } catch {
-      // El mensaje de error ya queda disponible en el estado Redux.
+      const { access: token } = await dispatch(
+        loginUser({ 
+          email:data.email, 
+          password:data.password
+        })).unwrap();
+      
+        await dispatch(
+          getCurrentUser(token)
+        ).unwrap();
+      
+        navigate("/", { replace: true });
+
+    } catch(error){
+      toast.error(error?.message || "Usuario y/o contraseñas incorrectas", { duration: 3000 });
     }
   }
 
+  if (access) return <Navigate to="/" replace />;
+
   return (
-    <main>
-      <h1>Iniciar sesión</h1>
-
-      <form onSubmit={handleSubmit}>
-        <p>
-          <label htmlFor="email">Correo electrónico</label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            required
-          />
-        </p>
-
-        <p>
-          <label htmlFor="password">Contraseña</label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            required
-          />
-        </p>
-
-        {error && <p role="alert">{error}</p>}
-
-        <button type="submit" disabled={loading}>
-          {loading ? "Ingresando…" : "Ingresar"}
-        </button>
-      </form>
-    </main>
-  );
+    <LoginForm onSubmitLogin={handleLogin} />
+  )
 }
