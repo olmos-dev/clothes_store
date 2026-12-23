@@ -1,14 +1,13 @@
 import { NavLink } from 'react-router-dom';
-import {
-  LayoutDashboard, Package, Tags, ShoppingBag, Users, X,
-} from 'lucide-react';
+import {LayoutDashboard, Shirt, Tag, UserGroup, X, ShoppingBag, StarHalf} from 'lucide-react';
 
 const menuItems = [
-  { name: 'Dashboard',  to: '/dashboard',  icon: LayoutDashboard },
-  { name: 'Productos',  to: '/productos',  icon: Package },
-  { name: 'Categorías', to: '/categorias', icon: Tags },
-  { name: 'Pedidos',    to: '/pedidos',    icon: ShoppingBag },
-  { name: 'Usuarios',   to: '/usuarios',   icon: Users },
+  { name: 'Dashboard',  to: '/dashboard',            icon: LayoutDashboard },
+  { name: 'Productos',  to: '/dashboard/productos',  icon: Shirt },
+  { name: 'Categorías', to: '/dashboard/categorias', icon: Tag },
+  { name: 'Marcas',     to: '/dashboard/marcas',     icon: StarHalf },
+  { name: 'Pedidos',    to: '/dashboard/pedidos',    icon: ShoppingBag },
+  { name: 'Usuarios',   to: '/dashboard/usuarios',   icon: UserGroup },
 ];
 
 export default function Sidebar({ isOpen, closeSidebar }) {
@@ -47,6 +46,7 @@ export default function Sidebar({ isOpen, closeSidebar }) {
               <NavLink
                 key={item.name}
                 to={item.to}
+                end={item.to === '/dashboard'} 
                 onClick={closeSidebar}
                 className={({ isActive }) =>
                   `flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition ${

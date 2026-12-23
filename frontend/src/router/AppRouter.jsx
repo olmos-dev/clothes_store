@@ -5,6 +5,7 @@ import RoleRedirect from "../components/RolRedirect";
 import RoleRoute from "../components/RoleRoute";
 import AdminLayout from "../layouts/AdminLayout";
 import DashboardPage from "../pages/dashboard/DashboardPage";
+import CategoryPage from "../pages/dashboard/CategoryPage";
 
 
 export default function AppRouter() {
@@ -22,9 +23,12 @@ export default function AppRouter() {
 
           {/** OWNER */}
           <Route element={<RoleRoute allowedRoles={["owner"]} />}>
-            <Route element={<AdminLayout />}>
-              <Route path="/dashboard" element={<DashboardPage/>}></Route>
+          
+            <Route path="/dashboard" element={<AdminLayout />}>
+              <Route index element={<DashboardPage/>}></Route>
+              <Route path="categorias" element={<CategoryPage/>}></Route>
             </Route>
+          
           </Route>
 
         </Route>

@@ -2,6 +2,6 @@
 
 export default function DashboardPage() {
   return (
-    <div>Content</div>
+    <div>DashboardPage</div>
   )
 }
