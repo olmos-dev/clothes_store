@@ -30,7 +30,7 @@ export const refreshAccess = createAsyncThunk("auth/refreshAccess", async (_, { 
 
 export const getCurrentUser = createAsyncThunk("auth/getCurrentUser", async (access, { rejectWithValue }) => {
   try {
-    console.log(await apiRequest("/auth/users/me/", { access }))
+    //console.log(await apiRequest("/auth/users/me/", { access }))
     return await apiRequest("/auth/users/me/", { access });
   } catch (error) {
     return rejectWithValue(error.message);

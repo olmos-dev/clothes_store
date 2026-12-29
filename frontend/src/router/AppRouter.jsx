@@ -5,7 +5,7 @@ import RoleRedirect from "../components/RolRedirect";
 import RoleRoute from "../components/RoleRoute";
 import AdminLayout from "../layouts/AdminLayout";
 import DashboardPage from "../pages/dashboard/DashboardPage";
-import CategoryPage from "../pages/dashboard/CategoryPage";
+import CategoryPage from "../pages/dashboard/categories/CategoryPage";
 
 
 export default function AppRouter() {

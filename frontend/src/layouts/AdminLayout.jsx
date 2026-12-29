@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import Navbar from '../components/partials/Navbar'
-import Sidebar from '../components/dashboard/Sidebar'
+import Sidebar from '../components/partials/Sidebar'
 
 
 export default function AdminLayout() {
