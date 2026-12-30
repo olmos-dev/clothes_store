@@ -5,13 +5,14 @@ import { getCategories, createCategoryRequest, getCategoryRequest, updateCategor
 export const fetchCategories = createAsyncThunk(
   "categories/fetchCategories",
 
-  async ({ access, page = 1, pageSize = 10, search = '' }, { rejectWithValue }) => {
+  async ({ access, page = 1, pageSize = 10, search = '', ordering="-created_at" }, { rejectWithValue }) => {
     try {
       return await getCategories({
         access,
         page,
         pageSize,
         search,
+        ordering,
       });
 
     } catch (error) {
