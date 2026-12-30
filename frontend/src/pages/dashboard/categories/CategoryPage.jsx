@@ -1,13 +1,18 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Plus,Tag } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { Plus,Tag } from 'lucide-react';
+import toast from 'react-hot-toast';
+
 import Card from '../../../components/ui/Card';
 import SearchBar from '../../../components/ui/SearchBar';
 import Button from '../../../components/ui/Button';
 import Table from '../../../components/ui/Table';
 import Pagination from '../../../components/ui/Pagination';
-import { fetchCategories } from '../../../features/categories/categorySlice';
+
+import { fetchCategories, destroyCategory } from '../../../features/categories/categorySlice';
+import { confirmDelete } from '../../../utils/confirmationModal';
+
 
 const PAGE_SIZE = 10;
 const columns = [{ key: 'name', label: 'Nombre' }];
@@ -15,12 +20,13 @@ const columns = [{ key: 'name', label: 'Nombre' }];
 export default function CategoryPage() {
   const dispatch = useDispatch();
   const access = useSelector((state) => state.auth.access);
-  const { categories, count, next, previous, loading, error } = useSelector(
+  const { categories, count, next, previous, loading, error, deleteId } = useSelector(
     (state) => state.categories,
   );
   const [search, setSearch] = useState('');
   const [appliedSearch, setAppliedSearch] = useState('');
   const [page, setPage] = useState(1);
+  
 
   useEffect(() => {
     if (access) {
@@ -33,6 +39,35 @@ export default function CategoryPage() {
   const handleSearch = () => {
     setPage(1);
     setAppliedSearch(search);
+  };
+
+  /**Delete modal confirmation */
+  const handleDeleteCategory = async (category) => {
+    const moduleName = "la categoría"
+    const confirmed = await confirmDelete(category.name, moduleName);
+    
+    if (!confirmed) return;
+
+    try {
+      await dispatch(destroyCategory(category.id)).unwrap();
+      toast.success("Categoría eliminada correctamente");
+      if (categories.length === 1 && page > 1) {
+        setPage((currentPage) => currentPage - 1);
+      }
+    } catch (error) {
+            
+      if (error?.status === 404) {
+        toast.error(error.message)
+        return
+      }
+
+      toast.error(
+        typeof error === "string"
+          ? error
+          : "No se pudo procesar la solicitud"
+      );
+
+    }
   };
 
   return (
@@ -71,7 +106,7 @@ export default function CategoryPage() {
           columns={columns}
           data={categories}
           loading={loading}
-          onDelete={(row) => console.log('Eliminar', row)}
+          onDelete={handleDeleteCategory}
           emptyMessage="No se encontraron categorías"
         />
       </Card>

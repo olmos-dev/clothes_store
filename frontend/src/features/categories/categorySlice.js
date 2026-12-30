@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import { getCategories, createCategoryRequest, getCategoryRequest, updateCategoryRequest } from "./categoryService";
+import { getCategories, createCategoryRequest, getCategoryRequest, updateCategoryRequest, destroyCategoryRequest } from "./categoryService";
 
 //fetch all categories
 export const fetchCategories = createAsyncThunk(
@@ -77,6 +77,26 @@ export const updateCategory = createAsyncThunk(
   }
 );
 
+//delete a category
+export const destroyCategory = createAsyncThunk(
+  "categories/destroyCategory",
+  async (id, { getState, rejectWithValue }) => {
+    try {
+      const token = getState().auth.access;
+      await destroyCategoryRequest(id, token);
+      return id
+    } catch (error) {
+      return rejectWithValue({
+        message: error.message,
+        status: error.status,
+        statusText: error.statusText,
+        data: error.data,
+        fields: error.fields,
+      });
+    }
+  }
+)
+
 const initialState = {
   categories: [],
   currentCategory: null,
@@ -97,6 +117,9 @@ const initialState = {
   detailError: null,
   updateLoading: false,
   updateError: null,
+  deleteId: null,
+  deleteLoading :false,
+  deleteError: null
 };
 
 const categorySlice = createSlice({
@@ -188,6 +211,7 @@ const categorySlice = createSlice({
         state.updateLoading = false;
         state.updateError = null;
         state.currentCategory = action.payload;
+        
         state.categories = state.categories.map((category) =>
           category.id === action.payload.id ? action.payload : category
         );
@@ -198,10 +222,35 @@ const categorySlice = createSlice({
         state.updateError = action.payload;
       })
 
+      /**DESTROY CATEGORY */
+      .addCase(destroyCategory.pending, (state, action) => {
+        state.deleteId = action.meta.arg;
+        state.deleteLoading = true;
+        state.deleteError = null;
+      })
 
+      .addCase(destroyCategory.fulfilled, (state, action) => {
+        state.deleteLoading = false;
+        state.deleteError = null;
+        state.deleteId = null;
 
+        const deletedId = String(action.payload);
+        const hadCategory = state.categories.some(
+          (category) => String(category.id) === deletedId
+        );
 
+        state.categories = state.categories.filter(
+          (category) => String(category.id) !== deletedId
+        );
+        
+        if (hadCategory) state.count = Math.max(0, state.count - 1);
+      })
 
+      .addCase(destroyCategory.rejected, (state, action) => {
+        state.deleteId = null
+        state.deleteLoading = false;
+        state.deleteError = action.payload;
+      })
 
   },
 });

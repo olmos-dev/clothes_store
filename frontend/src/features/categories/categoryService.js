@@ -43,3 +43,11 @@ export async function updateCategoryRequest(id, data, token) {
     body:data,
   });
 }
+
+/**DELETE A CATEGORY | DELETE */
+export async function destroyCategoryRequest(id, token){
+  return await apiRequest(`${CATEGORY_URL}${id}/`, {
+    method:"DELETE", 
+    access:token,
+  });
+}
