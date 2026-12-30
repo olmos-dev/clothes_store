@@ -35,11 +35,22 @@ export async function apiRequest(
   const data = await response.json().catch(() => null);
 
   if (!response.ok) {
-    throw new Error(
-      data?.detail ||
-      data?.non_field_errors?.[0] ||
-      `La solicitud falló (${response.status}).`,
-    );
+    // separates field errors from general DRF errors
+    const { detail, non_field_errors, ...fields } = data ?? {};
+
+    const message =
+      detail ||
+      non_field_errors?.[0] ||
+      Object.values(fields).flat()[0] ||
+      `La solicitud falló (${response.status}).`;
+
+    const error = new Error(message);
+    error.status = response.status;
+    error.statusText = response.statusText;
+    error.data = data;     // complete response from DRF
+    error.fields = fields; 
+
+    throw error;
   }
 
   return data;

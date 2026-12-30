@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Plus,Tag } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import Card from '../../../components/ui/Card';
 import SearchBar from '../../../components/ui/SearchBar';
 import Button from '../../../components/ui/Button';
@@ -27,6 +28,8 @@ export default function CategoryPage() {
     }
   }, [dispatch, access, page, appliedSearch]);
 
+  const navigate = useNavigate();
+
   const handleSearch = () => {
     setPage(1);
     setAppliedSearch(search);
@@ -38,8 +41,8 @@ export default function CategoryPage() {
         icon = {Tag}
         title="Categorías"
         headerActions={
-          <Button icon={Plus} onClick={() => console.log('Nueva categoría')}>
-            Agregar
+          <Button icon={Plus} onClick={() => navigate("/dashboard/categorias/agregar")}>
+            Agregar categoría
           </Button>
         }
         footer={

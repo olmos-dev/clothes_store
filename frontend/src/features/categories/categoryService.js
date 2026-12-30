@@ -3,6 +3,7 @@ import { apiRequest } from "../../api/api";
 
 const CATEGORY_URL = "/api/categories/";
 
+/**LIST CATEGORIES | GET */
 export const getCategories = async ({ access, page = 1, pageSize = 10, search = '' }) => {
   const params = new URLSearchParams({
     page: page,
@@ -16,3 +17,13 @@ export const getCategories = async ({ access, page = 1, pageSize = 10, search = 
     }
   );
 };
+
+/**ADD NEW CATEGORY | POST */
+export async function createCategoryRequest(data, token) {
+  return await apiRequest(`${CATEGORY_URL}`, {
+    method: "POST",
+    access: token,
+    body: data,
+  });
+}
+

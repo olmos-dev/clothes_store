@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import { getCategories } from "./categoryService";
+import { getCategories, createCategoryRequest } from "./categoryService";
 
 // Fetch categories
 export const fetchCategories = createAsyncThunk(
@@ -16,6 +16,25 @@ export const fetchCategories = createAsyncThunk(
 
     } catch (error) {
       return rejectWithValue(error.message);
+    }
+  }
+);
+
+//add category
+export const createCategory = createAsyncThunk(
+  "categories/createCategory",
+  async (data, { getState, rejectWithValue }) => {
+    try {
+      const token = getState().auth.access;
+      return await createCategoryRequest(data, token);
+    } catch (error) {
+      return rejectWithValue({
+        message: error.message,
+        status: error.status,
+        statusText: error.statusText,
+        data: error.data,
+        fields: error.fields,
+      });
     }
   }
 );
@@ -47,14 +66,13 @@ const categorySlice = createSlice({
 
   extraReducers: (builder) => {
     builder
-
-      // Pending
+      
+      /**LIST CATEGIRES */
       .addCase(fetchCategories.pending, (state) => {
         state.loading = true;
         state.error = null;
       })
 
-      // Fulfilled
       .addCase(fetchCategories.fulfilled, (state, action) => {
         state.loading = false;
 
@@ -68,11 +86,31 @@ const categorySlice = createSlice({
         state.pageSize = action.meta.arg.pageSize;
       })
 
-      // Rejected
       .addCase(fetchCategories.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload || "Error al consultar categorías.";
-      });
+      })
+
+      /**ADD CATEGORY */
+      .addCase(createCategory.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+
+      .addCase(createCategory.fulfilled, (state) => {
+        state.loading = false;
+        state.error = null;
+      })
+
+      .addCase(createCategory.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+
+
+
+
+
   },
 });
 
