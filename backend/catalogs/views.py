@@ -15,7 +15,7 @@ from rest_framework.filters import OrderingFilter
 class CategoryViewSet(ModelViewSet):
   queryset = Category.objects.all()
   serializer_class = CategorySerializer
-  #permission_classes = [IsOwnerOrReadOnly]
+  permission_classes = [IsOwnerOrReadOnly]
   pagination_class = CategoryPagination
   filterset_class = CategoryFilter
   filter_backends = [DjangoFilterBackend, OrderingFilter]
