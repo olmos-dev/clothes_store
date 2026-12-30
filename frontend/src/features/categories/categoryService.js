@@ -27,3 +27,19 @@ export async function createCategoryRequest(data, token) {
   });
 }
 
+/** SHOW A CATEGORY | GET */
+export async function getCategoryRequest(id, token) {
+  return await apiRequest(`${CATEGORY_URL}${id}/`, {
+    method: "GET",
+    access: token,
+  });
+}
+
+/**UPDATE A CATEGORY | PUT */
+export async function updateCategoryRequest(id, data, token) {
+  return await apiRequest(`${CATEGORY_URL}${id}/`, {
+    method: "PUT",
+    access: token,
+    body:data,
+  });
+}

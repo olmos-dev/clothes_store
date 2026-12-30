@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { Edit, Trash } from "lucide-react";
 
 
@@ -5,7 +6,6 @@ export default function Table({
   columns,
   data = [],
   loading = false,
-  onEdit,
   onDelete,
   emptyMessage = 'No hay registros',
   rowKey = 'id',
@@ -47,14 +47,13 @@ export default function Table({
                 ))}
                 <td className="py-3 px-4">
                   <div className="flex items-center justify-end gap-2">
-                   <button
-                      onClick={() => onEdit?.(row)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg
-                                bg-blue-50 text-blue-600 hover:bg-blue-100 transition"
+                    <Link 
+                      to={`/dashboard/categorias/${row.id}`} 
+                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition"
                     >
                       <Edit className="w-4 h-4" />
                       <span>Editar</span>
-                    </button>
+                    </Link>
 
                     <button
                       onClick={() => onDelete?.(row)}

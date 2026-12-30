@@ -1,18 +1,20 @@
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useNavigate } from "react-router-dom";
-import { Save, X} from "lucide-react";
+import { Save, X, Pencil} from "lucide-react";
 import { BeatLoader } from "react-spinners";
 import { categorySchema } from "../../features/categories/categorySchema";
 import Button from "../../components/ui/Button";
 
 
-export default function CategoryForm({ onSubmit, onCancel, loading }) {
+export default function CategoryForm({ category = null, onSubmit, loading }) {
   const navigate = useNavigate();
   
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: yupResolver(categorySchema),
@@ -22,7 +24,15 @@ export default function CategoryForm({ onSubmit, onCancel, loading }) {
     },
   });
 
+  // Load data when it arrives from Redux
+  useEffect(() => {
+    reset({
+      name: category?.name ?? "",
+    });
+  }, [category, reset]);
+
   const submitting = loading || isSubmitting;
+  const isEditing = Boolean(category);
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -45,7 +55,7 @@ export default function CategoryForm({ onSubmit, onCancel, loading }) {
                 : "border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
             }`}
         />
-
+        {/**Handle validation */}
         {errors.name && (
           <p className="text-sm text-red-600">
             {errors.name.message}
@@ -55,25 +65,28 @@ export default function CategoryForm({ onSubmit, onCancel, loading }) {
       </div>
 
       {/* Buttons */}
-      <div className="flex flex-col-reverse sm:flex-row justify-end gap-3">
+      <div className="flex flex-col-reverse sm:flex-row
+                      justify-end gap-3">
+
         <Button
           type="button"
           variant="secondary"
           disabled={submitting}
-          onClick={() => {
-            onCancel?.();
-            navigate('/dashboard/categorias');
-          }}
+          onClick={() => navigate("/dashboard/categorias")}
         >
-          <X></X>
-          Cancelar 
+          <X></X>Cancelar
         </Button>
 
         <Button
           type="submit"
           disabled={submitting}
         >
-          {submitting ? <BeatLoader color="#FFFFFF" size={12} /> : <><Save></Save> Guardar</>}
+          {submitting
+            ? (<BeatLoader size={10}></BeatLoader>)
+            : isEditing
+              ? (<><Pencil></Pencil> Editar</>)
+              : (<><Save></Save> Guardar</>)
+          }
         </Button>
 
       </div>

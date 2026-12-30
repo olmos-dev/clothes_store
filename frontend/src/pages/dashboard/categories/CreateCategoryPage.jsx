@@ -11,7 +11,7 @@ import { Tag } from "lucide-react"
 export default function CreateCategoryPage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const loading = useSelector((state) => state.categories.loading);
+  const loading = useSelector((state) => state.categories.createLoading);
 
   const handleCreateCategory = async (data) => {
     try {

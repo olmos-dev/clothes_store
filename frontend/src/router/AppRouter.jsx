@@ -7,6 +7,7 @@ import AdminLayout from "../layouts/AdminLayout";
 import DashboardPage from "../pages/dashboard/DashboardPage";
 import CategoryPage from "../pages/dashboard/categories/CategoryPage";
 import CreateCategoryPage from "../pages/dashboard/categories/CreateCategoryPage";
+import EditCategoryPage from "../pages/dashboard/categories/EditCategoryPage";
 
 
 export default function AppRouter() {
@@ -29,6 +30,7 @@ export default function AppRouter() {
               <Route index element={<DashboardPage/>}></Route>
               <Route path="categorias" element={<CategoryPage/>}></Route>
               <Route path="categorias/agregar" element={<CreateCategoryPage/>}></Route>
+              <Route path="categorias/:id" element={<EditCategoryPage/>}></Route>
             </Route>
           
           </Route>

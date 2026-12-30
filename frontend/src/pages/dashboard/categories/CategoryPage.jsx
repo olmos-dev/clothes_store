@@ -71,7 +71,6 @@ export default function CategoryPage() {
           columns={columns}
           data={categories}
           loading={loading}
-          onEdit={(row) => console.log('Editar', row)}
           onDelete={(row) => console.log('Eliminar', row)}
           emptyMessage="No se encontraron categorías"
         />
