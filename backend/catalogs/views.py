@@ -8,14 +8,19 @@ from rest_framework import serializers
 from users.permissions import IsOwnerOrReadOnly
 from .pagination import CategoryPagination, TrademarkPagination
 from .filters import CategoryFilter, TrademarkFilter
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework.filters import OrderingFilter
 
 
 class CategoryViewSet(ModelViewSet):
   queryset = Category.objects.all()
   serializer_class = CategorySerializer
-  permission_classes = [IsOwnerOrReadOnly]
+  #permission_classes = [IsOwnerOrReadOnly]
   pagination_class = CategoryPagination
   filterset_class = CategoryFilter
+  filter_backends = [DjangoFilterBackend, OrderingFilter]
+  ordering_fields = ["name", "created_at"]
+  ordering = ["name", "id"]
   
   def perform_create(self, serializer):
     try:
