@@ -22,9 +22,17 @@ class CategoryViewSet(ModelViewSet):
       with transaction.atomic():
         serializer.save()
     except IntegrityError:
-      raise serializers.ValidationError({"name": "A category with this name already exists."})
-
-
+      raise serializers.ValidationError({"name": "A category with this name already exists"})
+    
+  def perform_update(self, serializer):
+    try:
+        with transaction.atomic():
+            serializer.save()
+    except IntegrityError:
+        raise serializers.ValidationError({
+            "name": "A category with this name already exists"
+        })
+        
 class TrademarkViewSet(ModelViewSet):
   queryset = Trademark.objects.all()
   serializer_class = TrademarkSerializer
