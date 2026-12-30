@@ -44,6 +44,9 @@ class TrademarkViewSet(ModelViewSet):
   permission_classes = [IsOwnerOrReadOnly]
   pagination_class = TrademarkPagination
   filterset_class = TrademarkFilter
+  filter_backends = [DjangoFilterBackend, OrderingFilter]
+  ordering_fields = ["name", "created_at"]
+  ordering = ["name", "id"]
   
   def perform_create(self, serializer):
       try:
