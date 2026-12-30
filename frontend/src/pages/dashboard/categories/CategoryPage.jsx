@@ -138,6 +138,7 @@ export default function CategoryPage() {
           loading={loading}
           onDelete={handleDeleteCategory}
           emptyMessage="No se encontraron categorías"
+          url_path="/dashboard/categorias/"
         />
       </Card>
     </div>

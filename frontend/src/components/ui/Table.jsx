@@ -9,6 +9,7 @@ export default function Table({
   onDelete,
   emptyMessage = 'No hay registros',
   rowKey = 'id',
+  url_path = "#",
 }) {
   return (
     <div className="overflow-x-auto -mx-5 px-5">
@@ -48,7 +49,7 @@ export default function Table({
                 <td className="py-3 px-4">
                   <div className="flex items-center justify-end gap-2">
                     <Link 
-                      to={`/dashboard/categorias/${row.id}`} 
+                      to={`${url_path}${row.id}`} 
                       className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition"
                     >
                       <Edit className="w-4 h-4" />
