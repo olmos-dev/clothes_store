@@ -54,5 +54,14 @@ class TrademarkViewSet(ModelViewSet):
           serializer.save()
       except IntegrityError:
         raise serializers.ValidationError({"name": "A trademark with this name already exists."})
+  
+  def perform_update(self, serializer):
+      try:
+          with transaction.atomic():
+              serializer.save()
+      except IntegrityError:
+          raise serializers.ValidationError({
+              "name": "A trademark with this name already exists"
+          })
 
 
