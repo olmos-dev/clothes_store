@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { 
   getTrademarks,
+  createTrademarkRequest,
   destroyTrademarkRequest,
 } from "./trademarkService";
 
@@ -21,6 +22,25 @@ export const fetchTrademarks = createAsyncThunk(
 
     } catch (error) {
       return rejectWithValue(error.message);
+    }
+  }
+);
+
+//add a trademark
+export const createTrademark = createAsyncThunk(
+  "trademarks/createTrademark",
+  async (data, { getState, rejectWithValue }) => {
+    try {
+      const token = getState().auth.access;
+      return await createTrademarkRequest(data, token);
+    } catch (error) {
+      return rejectWithValue({
+        message: error.message,
+        status: error.status,
+        statusText: error.statusText,
+        data: error.data,
+        fields: error.fields,
+      });
     }
   }
 );
@@ -59,6 +79,8 @@ const initialState = {
   // Each operation maintains its own state so as not to block the others
   loading: false,
   error: null,
+  createLoading: false,
+  createError: null,
   deleteId: null,
   deleteLoading :false,
   deleteError: null
@@ -69,7 +91,13 @@ const initialState = {
 const trademarkSlice = createSlice({
   name: "trademarks",
   initialState,
-  reducers: {},
+  reducers: {
+    clearTrademarkError: (state) => {
+      state.error = null;
+      state.createError = null;
+      state.deleteError = null;
+    },
+  },
 
   extraReducers:(builder) => {
     builder
@@ -95,6 +123,22 @@ const trademarkSlice = createSlice({
       .addCase(fetchTrademarks.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload || "Error al consultar marcas.";
+      })
+
+      /**ADD CATEGORY */
+      .addCase(createTrademark.pending, (state) => {
+        state.createLoading = true;
+        state.createError = null;
+      })
+
+      .addCase(createTrademark.fulfilled, (state) => {
+        state.createLoading = false;
+        state.createError = null;
+      })
+
+      .addCase(createTrademark.rejected, (state, action) => {
+        state.createLoading = false;
+        state.createError = action.payload;
       })
 
       /**DESTROY TRADEMARK*/
@@ -130,5 +174,7 @@ const trademarkSlice = createSlice({
   }
 
 });
+
+export const { clearTrademarkError } = trademarkSlice.actions;
 
 export default trademarkSlice.reducer;

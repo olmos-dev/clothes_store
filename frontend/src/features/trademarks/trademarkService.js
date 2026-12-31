@@ -21,6 +21,15 @@ export const getTrademarks = async ({ access, page = 1, pageSize = 10, search = 
   );
 };
 
+/**ADD NEW TRADEMARK | POST */
+export async function createTrademarkRequest(data, token) {
+  return await apiRequest(`${TRADEMARK_URL}`, {
+    method: "POST",
+    access: token,
+    body: data,
+  });
+}
+
 /**DELETE TRADEMARK */
 export async function destroyTrademarkRequest(id, token){
   return await apiRequest(`${TRADEMARK_URL}${id}/`, {
