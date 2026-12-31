@@ -20,3 +20,12 @@ export const getTrademarks = async ({ access, page = 1, pageSize = 10, search = 
     }
   );
 };
+
+/**DELETE TRADEMARK */
+export async function destroyTrademarkRequest(id, token){
+  return await apiRequest(`${TRADEMARK_URL}${id}/`, {
+    method:"DELETE", 
+    access:token,
+  });
+}
+
