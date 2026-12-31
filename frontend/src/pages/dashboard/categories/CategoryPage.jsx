@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { ArrowDownWideNarrow, Plus, Tag } from 'lucide-react';
+import { ArrowDownWideNarrow, Plus, Tag, ChevronDown } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 import Card from '../../../components/ui/Card';
@@ -126,7 +126,7 @@ export default function CategoryPage() {
                 <option key={value} value={value}>{label}</option>
               ))}
             </select>
-            <span aria-hidden="true" className="pointer-events-none absolute right-3 text-xs text-slate-400">⌄</span>
+            <span aria-hidden="true" className="pointer-events-none absolute right-3 text-xs text-slate-400">< ChevronDown size={18}/></span>
           </label>
         </div>
 
