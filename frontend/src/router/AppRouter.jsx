@@ -10,6 +10,7 @@ import CreateCategoryPage from "../pages/dashboard/categories/CreateCategoryPage
 import EditCategoryPage from "../pages/dashboard/categories/EditCategoryPage";
 import TrademarkPage from "../pages/dashboard/trademarks/TrademarkPage";
 import CreateTrademarkPage from "../pages/dashboard/trademarks/CreateTrademarkPage";
+import EditTrademarkPage from "../pages/dashboard/trademarks/EditTrademarkPage";
 
 
 export default function AppRouter() {
@@ -36,6 +37,7 @@ export default function AppRouter() {
 
               <Route path="marcas" element={<TrademarkPage/>}></Route>
               <Route path="marcas/agregar" element={<CreateTrademarkPage/>}></Route>
+              <Route path="marcas/:id" element={<EditTrademarkPage/>}></Route>
             </Route>
           
           </Route>

@@ -2,6 +2,8 @@ import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { 
   getTrademarks,
   createTrademarkRequest,
+  showTrademarkRequest,
+  updateTrademarkRequest,
   destroyTrademarkRequest,
 } from "./trademarkService";
 
@@ -45,6 +47,44 @@ export const createTrademark = createAsyncThunk(
   }
 );
 
+//show a trademark
+export const fetchTrademark = createAsyncThunk(
+  "trademark/fetchTrademark",
+  async (id, {getState, rejectWithValue}) => {
+    try {
+      const token = getState().auth.access;
+      return await showTrademarkRequest(id, token);
+    } catch (error) {
+      return rejectWithValue({
+        message: error.message,
+        status: error.status,
+        statusText: error.statusText,
+        data: error.data,
+        fields: error.fields,
+      });
+    }
+  }
+)
+
+//update trademark
+export const updateTrademark = createAsyncThunk(
+  "trademarks/updateTrademark",
+  async ({id, data}, { getState, rejectWithValue }) => {
+    try {
+      const token = getState().auth.access;
+      return await updateTrademarkRequest(id, data, token);
+    } catch (error) {
+      return rejectWithValue({
+        message: error.message,
+        status: error.status,
+        statusText: error.statusText,
+        data: error.data,
+        fields: error.fields,
+      });
+    }
+  }
+);
+
 //delete trademark
 export const destroyTrademark = createAsyncThunk(
   "trademarks/destroyTrademark",
@@ -68,6 +108,7 @@ export const destroyTrademark = createAsyncThunk(
 
 const initialState = {
   trademarks: [],
+  currentTrademark: null,
 
   // Pagination
   count: 0,
@@ -81,11 +122,13 @@ const initialState = {
   error: null,
   createLoading: false,
   createError: null,
+  detailLoading: false,
+  detailError: null,
+  updateLoading: false,
+  updateError: null,
   deleteId: null,
   deleteLoading :false,
   deleteError: null
-
-
 };
 
 const trademarkSlice = createSlice({
@@ -96,6 +139,11 @@ const trademarkSlice = createSlice({
       state.error = null;
       state.createError = null;
       state.deleteError = null;
+    },
+    clearCurrentTrademark: (state) => {
+      state.currentTrademark = null;
+      state.detailError = null;
+      state.updateError = null;
     },
   },
 
@@ -141,6 +189,45 @@ const trademarkSlice = createSlice({
         state.createError = action.payload;
       })
 
+      /**SHOW CATEGORY */
+      .addCase(fetchTrademark.pending, (state) => {
+        state.detailLoading = true;
+        state.detailError = null;
+        state.currentTrademark = null;
+      })
+
+      .addCase(fetchTrademark.fulfilled, (state, action) => {
+        state.detailLoading = false;
+        state.currentTrademark = action.payload;
+        state.detailError = null;
+      })
+
+      .addCase(fetchTrademark.rejected, (state, action) => {
+        state.detailLoading = false;
+        state.detailError = action.payload;
+      })
+
+      /**UPDATE CATEGORY */
+      .addCase(updateTrademark.pending, (state) => {
+        state.updateLoading = true;
+        state.updateError = null;
+      })
+
+      .addCase(updateTrademark.fulfilled, (state, action) => {
+        state.updateLoading = false;
+        state.updateError = null;
+        state.currentTrademark = action.payload;
+        
+        state.trademarks = state.trademarks.map((trademark) =>
+          trademark.id === action.payload.id ? action.payload : trademark
+        );
+      })
+
+      .addCase(updateTrademark.rejected, (state, action) => {
+        state.updateLoading = false;
+        state.updateError = action.payload;
+      })
+
       /**DESTROY TRADEMARK*/
       .addCase(destroyTrademark.pending, (state, action) => {
         state.deleteId = action.meta.arg;
@@ -175,6 +262,6 @@ const trademarkSlice = createSlice({
 
 });
 
-export const { clearTrademarkError } = trademarkSlice.actions;
+export const { clearTrademarkError, clearCurrentTrademark } = trademarkSlice.actions;
 
 export default trademarkSlice.reducer;

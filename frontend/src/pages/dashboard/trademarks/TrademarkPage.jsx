@@ -140,7 +140,7 @@ export default function TrademarkPage() {
           loading={loading}
           onDelete={handleDeleteTrademark}
           emptyMessage="No se encontraron marcas"
-          url_path="/dashboard/trademarks/"
+          url_path="/dashboard/marcas/"
         />
 
       </Card>

@@ -30,6 +30,22 @@ export async function createTrademarkRequest(data, token) {
   });
 }
 
+/**SHOW TRADEMARK */
+export async function showTrademarkRequest(id, token){
+  return await apiRequest(`${TRADEMARK_URL}${id}/`, { 
+    access:token,
+  });
+}
+
+/**EDIT TRADEMARK */
+export async function updateTrademarkRequest(id, data, token) {
+  return await apiRequest(`${TRADEMARK_URL}${id}/`, {
+    method: "PUT",
+    access: token,
+    body: data,
+  });
+}
+
 /**DELETE TRADEMARK */
 export async function destroyTrademarkRequest(id, token){
   return await apiRequest(`${TRADEMARK_URL}${id}/`, {

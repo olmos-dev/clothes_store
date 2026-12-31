@@ -9,8 +9,8 @@ export async function confirmDelete(itemName, moduleName) {
     showCancelButton: true,
     confirmButtonText: "Sí, eliminar",
     cancelButtonText: "Cancelar",
-    confirmButtonColor: "#DC2626",
-    cancelButtonColor: "#64748B",
+    confirmButtonColor: "#B91C1C",
+    cancelButtonColor: "#475569",
     reverseButtons: true,
     focusCancel: true,
   });
